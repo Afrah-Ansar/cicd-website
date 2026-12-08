@@ -1,10 +1,10 @@
+
 name: Deploy Personal Portfolio Frontend to AWS S3
 
 on:
   push:
     branches:
       - main
-
   workflow_dispatch:
 
 jobs:
@@ -21,11 +21,12 @@ jobs:
       - name: Verify Frontend Files
         run: |
           echo "Checking frontend files..."
-          test -f cicd-website/index.html
-          test -f cicd-website/style.css
-          test -f cicd-website/script.js
+          test -f index.html
+          test -f style.css
+          test -f script.js
           echo "All frontend files found successfully!"
-      # Step 3: Configure AWS credentials using IAM User
+
+      # Step 3: Configure AWS Credentials
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -33,14 +34,19 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: eu-north-1
 
-      # Step 4: Verify AWS identity
+      # Step 4: Verify AWS Identity
       - name: Verify AWS Identity
         run: aws sts get-caller-identity
 
       # Step 5: Deploy frontend to AWS S3
       - name: Deploy to AWS S3
-        run: aws s3 sync ./cicd-website/ s3://amznportfolio/
+        run: |
+          aws s3 sync . s3://amznportfolio/ \
+            --exclude ".git/*" \
+            --exclude ".github/*" \
+            --exclude "README.md"
 
       # Step 6: Deployment confirmation
       - name: Deployment Completed
         run: echo "Personal Portfolio Frontend deployed successfully!"
+
